@@ -174,6 +174,23 @@ public class LiquidGlassTargetHudMode extends AbstractTargetHudMode {
          if (f3 > 1.0F) {
             this.drawGradientHealthFill(b2, b3, f3, b, shaderRenderPass);
          }
+
+         // Damage taken, drawn next to the bar ("-5").
+         if (shaderRenderPass == ShaderRenderPass.NONE) {
+            float healthLoss = this.getShownHealthLoss();
+
+            if (healthLoss > 0.0F) {
+               String text = "-" + Math.round(healthLoss);
+
+               if (net.augustus.font.FontManager.consolas30 != null) {
+                  // Bar occupies b2..b2+n at b3..b3+b; the loss label sits inset on the
+                  // left edge and slightly above the bar centre.
+                  net.augustus.font.FontManager.consolas30.drawString(
+                     text, (double)((float)b2 + 3.0F), (double)((float)b3 - 2.0F), 0xFFFF5555
+                  );
+               }
+            }
+         }
       }
    }
 

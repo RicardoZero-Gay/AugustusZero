@@ -43,6 +43,9 @@ public class AbstractMainMenuScreen extends AugustusGuiScreen {
       String str3 = "Created by " + instance.getAuthors();
       f = (float)(this.width - this.getStringWidth(str3) - 2);
       this.drawString(str3, f, (float)(this.height - this.fontRendererObj.FONT_HEIGHT - 2));
+      String fixedBy = "Fixed by 路鸣泽_Zero";
+      f = (float)(this.width - this.getStringWidth(fixedBy) - 2);
+      this.drawString(fixedBy, f, (float)(this.height - this.fontRendererObj.FONT_HEIGHT * 2 - 4));
       String version = instance.getVersion();
       float f8 = (float)(this.height - this.fontRendererObj.FONT_HEIGHT - 2);
       this.drawString(version, 2.0F, f8);

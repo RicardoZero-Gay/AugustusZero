@@ -70,7 +70,7 @@ public class SkinDerp extends Module implements TickListener {
       this.uploadDialogFuture = null;
       this.setDescription("Automatically switches skins or blinks skin layers");
       ClientFileUtil.ensureDirectory(this.skinDirectoryPath);
-      String str2 = Augustus.getInstance().getName().toLowerCase() + File.separator + "skinderp";
+      String str2 = Augustus.getInstance().getDataFolder() + File.separator + "skinderp";
       ClientFileUtil.extractResource("assets/augustus/skinderp/Default.png", str2, true);
    }
 

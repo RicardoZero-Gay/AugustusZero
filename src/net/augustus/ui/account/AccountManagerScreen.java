@@ -96,7 +96,7 @@ public class AccountManagerScreen extends ClientMenuTab {
 
    private void loadRandomNames() {
       randomNames.clear();
-      String str = Augustus.getInstance().getName().toLowerCase() + "/names";
+      String str = Augustus.getInstance().getDataFolder() + "/names";
       ClientFileUtil.extractResource("assets/augustus/RandomNames.txt", str, false);
 
       try {

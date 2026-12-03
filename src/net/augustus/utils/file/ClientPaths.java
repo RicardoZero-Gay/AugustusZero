@@ -8,7 +8,7 @@ public class ClientPaths implements MC {
    public static final String CLIENT_DIR;
 
    static {
-      CLIENT_DIR = ClientFileUtil.WORKING_DIR + Augustus.getInstance().getName().toLowerCase(Locale.ROOT);
+      CLIENT_DIR = ClientFileUtil.WORKING_DIR + Augustus.getInstance().getDataFolder();
    }
 
    public static void init() {

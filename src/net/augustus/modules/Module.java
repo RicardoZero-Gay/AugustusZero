@@ -113,6 +113,8 @@ public abstract class Module extends AbstractFeature implements MC, Comparable {
       this.lastSuffixCaseMode = "";
       this.guiHeight = (int)this.guiFont.getFontHeight();
       this.loadFromConfig = new BooleanValue("LoadFromConfig", true);
+      // Render modules hide from the ArrayList by default; the user can still
+      // switch ShowInArrayList back on per module in the ClickGUI.
       this.showInArrayList = new BooleanValue("ShowInArrayList", true);
       this.toggleSound = new BooleanValue("ToggleSound", true);
       this.keyHoldMode = new BooleanValue("KeyHoldMode", false);
@@ -165,7 +167,9 @@ public abstract class Module extends AbstractFeature implements MC, Comparable {
       this.lastSuffixCaseMode = "";
       this.guiHeight = (int)this.guiFont.getFontHeight();
       this.loadFromConfig = new BooleanValue("LoadFromConfig", true);
-      this.showInArrayList = new BooleanValue("ShowInArrayList", true);
+      // Render modules hide from the ArrayList by default; the user can still
+      // switch ShowInArrayList back on per module in the ClickGUI.
+      this.showInArrayList = new BooleanValue("ShowInArrayList", categorys2 != Categorys.RENDER);
       this.toggleSound = new BooleanValue("ToggleSound", true);
       this.keyHoldMode = new BooleanValue("KeyHoldMode", false);
       this.name = str;
@@ -219,7 +223,9 @@ public abstract class Module extends AbstractFeature implements MC, Comparable {
       this.lastSuffixCaseMode = "";
       this.guiHeight = (int)this.guiFont.getFontHeight();
       this.loadFromConfig = new BooleanValue("LoadFromConfig", true);
-      this.showInArrayList = new BooleanValue("ShowInArrayList", true);
+      // Render modules hide from the ArrayList by default; the user can still
+      // switch ShowInArrayList back on per module in the ClickGUI.
+      this.showInArrayList = new BooleanValue("ShowInArrayList", categorys2 != Categorys.RENDER);
       this.toggleSound = new BooleanValue("ToggleSound", true);
       this.keyHoldMode = new BooleanValue("KeyHoldMode", false);
       this.name = str;

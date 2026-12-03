@@ -23,6 +23,8 @@ public abstract class AbstractTargetHudMode extends AbstractSubMode {
    public final AnimationUtil healthAnimation;
    public float currentHealth;
    public float previousHealth;
+   public float healthLoss;
+   public long healthLossShownAtMs;
    public int lastTargetEntityId;
    public final DoubleValue scale;
 
@@ -96,16 +98,37 @@ public abstract class AbstractTargetHudMode extends AbstractSubMode {
    }
 
    public void updateHealthAnimation(AbstractClientPlayer clientPlayer, float f) {
-      if (Integer.signum(this.lastTargetEntityId) == -1 || this.lastTargetEntityId != clientPlayer.getEntityId()) {
+      boolean flag = Integer.signum(this.lastTargetEntityId) == -1 || this.lastTargetEntityId != clientPlayer.getEntityId();
+
+      if (flag) {
          this.currentHealth = f;
          this.previousHealth = f;
+         this.healthLoss = 0.0F;
       }
 
       if (this.currentHealth != f) {
+         // Only a drop is damage; regeneration must not show up as a positive hit.
+         if (f < this.currentHealth) {
+            this.healthLoss = this.currentHealth - f;
+         } else {
+            this.healthLoss = 0.0F;
+         }
+
          this.previousHealth = this.currentHealth;
          this.currentHealth = f;
          this.healthAnimation.start(400, EasingType.easeOutCubic, 1, false);
+         this.healthLossShownAtMs = System.currentTimeMillis();
       }
+   }
+
+   /** Damage taken by the current target, or 0 once the popup window expired. */
+   public float getShownHealthLoss() {
+      if (this.healthLoss <= 0.0F) {
+         return 0.0F;
+      }
+
+      long since = System.currentTimeMillis() - this.healthLossShownAtMs;
+      return since > 900L ? 0.0F : this.healthLoss;
    }
 
    public void recordLastTarget(AbstractClientPlayer clientPlayer) {

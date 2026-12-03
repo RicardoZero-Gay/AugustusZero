@@ -110,7 +110,7 @@ public class ModeSetting extends StringValue implements ModuleToggleListener {
       this.abstractSubMode = this.resolveSubMode(str2);
       module.getToggleListeners().add(this);
       this.customModesDir = ClientFileUtil.WORKING_DIR
-         + Augustus.getInstance().getName().toLowerCase(Locale.ROOT)
+         + Augustus.getInstance().getDataFolder()
          + File.separator
          + "motionmodifier"
          + File.separator
@@ -142,7 +142,7 @@ public class ModeSetting extends StringValue implements ModuleToggleListener {
       this.abstractSubMode = this.resolveSubMode(str2);
       module.getToggleListeners().add(this);
       this.customModesDir = ClientFileUtil.WORKING_DIR
-         + Augustus.getInstance().getName().toLowerCase(Locale.ROOT)
+         + Augustus.getInstance().getDataFolder()
          + File.separator
          + "motionmodifier"
          + File.separator

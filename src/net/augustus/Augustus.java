@@ -156,7 +156,7 @@ public class Augustus {
       try {
          ClientFileUtil.extractResource(
             "assets/augustus/sounds/alarm.ogg",
-            this.getName().toLowerCase() + "/sounds",
+            this.getDataFolder() + "/sounds",
             false
          );
       } catch (Exception e) {
@@ -218,8 +218,17 @@ public class Augustus {
       }
    }
 
+   /** Display name used by the main menu, the window title and the HUD watermark. */
    public String getName() {
-      return "Augustus";
+      return "AugustusZero";
+   }
+
+   /**
+    * On-disk folder name. Existing configs live under "augustus", so the display
+    * rename above must not move the data directory.
+    */
+   public String getDataFolder() {
+      return "augustus";
    }
 
    public String getVersion() {

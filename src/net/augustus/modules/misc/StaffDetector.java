@@ -669,19 +669,19 @@ public class StaffDetector extends Module implements LoadWorldListener, RenderLi
    }
 
    private void extractDefaultStaffLists() {
-      String str = Augustus.getInstance().getName().toLowerCase() + "/stafflists";
+      String str = Augustus.getInstance().getDataFolder() + "/stafflists";
       String str2 = str;
       ClientFileUtil.extractResource("assets/augustus/stafflists/BlocksMCDefault.txt", str2, true);
-      str = Augustus.getInstance().getName().toLowerCase() + "/stafflists";
+      str = Augustus.getInstance().getDataFolder() + "/stafflists";
       String str3 = str;
       ClientFileUtil.extractResource("assets/augustus/stafflists/HypixelDefault.txt", str3, true);
-      str = Augustus.getInstance().getName().toLowerCase() + "/stafflists";
+      str = Augustus.getInstance().getDataFolder() + "/stafflists";
       String str4 = str;
       ClientFileUtil.extractResource("assets/augustus/stafflists/GamsterDefault.txt", str4, true);
-      str = Augustus.getInstance().getName().toLowerCase() + "/stafflists";
+      str = Augustus.getInstance().getDataFolder() + "/stafflists";
       String str5 = str;
       ClientFileUtil.extractResource("assets/augustus/stafflists/GommeHDDefault.txt", str5, true);
-      str = Augustus.getInstance().getName().toLowerCase() + "/stafflists";
+      str = Augustus.getInstance().getDataFolder() + "/stafflists";
       String str6 = str;
       ClientFileUtil.extractResource("assets/augustus/stafflists/PikaDefault.txt", str6, true);
       this.refreshStaffListOptions();

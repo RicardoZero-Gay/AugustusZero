@@ -46,7 +46,7 @@ public class AutoRegister extends Module implements PacketListener, TickListener
       this.printOnLogin = (BooleanValue)(new BooleanValue(this, "Print on login", false)).markVisualOnly();
       this.scheduledCommands = new HashMap();
       this.filePasswords = new HashMap();
-      String str = Augustus.getInstance().getName().toLowerCase() + File.separator;
+      String str = Augustus.getInstance().getDataFolder() + File.separator;
       ClientFileUtil.extractResource("assets/augustus/autoregister.txt", str, false);
    }
 
@@ -170,7 +170,7 @@ public class AutoRegister extends Module implements PacketListener, TickListener
       try {
          file = ClientFileUtil.getExistingFile("augustus/autoregister.txt");
       } catch (FileNotFoundException e) {
-         String str = Augustus.getInstance().getName().toLowerCase() + File.separator;
+         String str = Augustus.getInstance().getDataFolder() + File.separator;
          ClientFileUtil.extractResource("assets/augustus/autoregister.txt", str, false);
 
          try {

@@ -22,7 +22,7 @@ public class SettingNameManager {
    public static String SETTINGS_NAMES_DIR = ClientPaths.CLIENT_DIR + File.separator + "settings" + File.separator + "settingsnames" + File.separator;
 
    public void initialize() {
-      String str = Augustus.getInstance().getName().toLowerCase() + "/settings/settingsnames";
+      String str = Augustus.getInstance().getDataFolder() + "/settings/settingsnames";
       String str2 = str;
       ClientFileUtil.extractResource("assets/augustus/English_New.txt", str2, true);
       this.loadLanguageFile("English_New");
@@ -54,7 +54,7 @@ public class SettingNameManager {
 
    public void exportDefaultNames() {
       ClientFileUtil.ensureDirectory(SETTINGS_NAMES_DIR);
-      String str = Augustus.getInstance().getName().toLowerCase() + "/settings/settingsnames";
+      String str = Augustus.getInstance().getDataFolder() + "/settings/settingsnames";
       ClientFileUtil.extractResource("assets/augustus/English_New.txt", str, false);
 
       try (BufferedWriter writer = new BufferedWriter(new FileWriter(SETTINGS_NAMES_DIR + "English_New.txt"))) {

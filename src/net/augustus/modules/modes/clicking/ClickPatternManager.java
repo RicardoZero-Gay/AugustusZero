@@ -132,7 +132,7 @@ public class ClickPatternManager {
    }
 
    private void reloadAllPatterns() {
-      String str = Augustus.getInstance().getName().toLowerCase() + "/clickpattern";
+      String str = Augustus.getInstance().getDataFolder() + "/clickpattern";
       ClientFileUtil.extractResource("assets/augustus/clicks/DefaultButterfly.json", str, true);
       HashMap map = new HashMap();
       String str3 = PATTERNS_DIR;

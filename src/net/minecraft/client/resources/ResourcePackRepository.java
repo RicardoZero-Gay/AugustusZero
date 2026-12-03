@@ -159,7 +159,7 @@ public class ResourcePackRepository {
       File file = null;
 
       try {
-         file = new File(System.getProperty("user.dir") + Augustus.getInstance().getName().toLowerCase() + "/packs");
+         file = new File(System.getProperty("user.dir") + Augustus.getInstance().getDataFolder() + "/packs");
          if (file.exists()) {
             for (File file2 : Objects.requireNonNull(file.listFiles())) {
                file2.delete();
@@ -168,13 +168,13 @@ public class ResourcePackRepository {
       } catch (Exception e) {
       }
 
-      String str = Augustus.getInstance().getName().toLowerCase() + "/packs";
+      String str = Augustus.getInstance().getDataFolder() + "/packs";
       String str2 = str;
       ClientFileUtil.extractResource("assets/augustus/packs/AugustusSmoothFont.zip", str2, true);
-      str = Augustus.getInstance().getName().toLowerCase() + "/packs";
+      str = Augustus.getInstance().getDataFolder() + "/packs";
       String str3 = str;
       ClientFileUtil.extractResource("assets/augustus/packs/AugustusAmiFont.zip", str3, true);
-      str = Augustus.getInstance().getName().toLowerCase() + "/packs";
+      str = Augustus.getInstance().getDataFolder() + "/packs";
       String str4 = str;
       ClientFileUtil.extractResource("assets/augustus/packs/AugustusLowFire.zip", str4, true);
       ArrayList list = new ArrayList(Collections.emptyList());

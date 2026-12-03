@@ -182,6 +182,6 @@ public class FontManager {
       customDynamicFonts = new HashMap();
       customFormattedFonts = new HashMap();
       loadedFontFiles = new HashSet();
-      CLIENT_DATA_DIR = ClientFileUtil.WORKING_DIR + Augustus.getInstance().getName().toLowerCase(Locale.ROOT);
+      CLIENT_DATA_DIR = ClientFileUtil.WORKING_DIR + Augustus.getInstance().getDataFolder();
    }
 }

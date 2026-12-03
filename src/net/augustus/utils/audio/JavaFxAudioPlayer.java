@@ -27,7 +27,7 @@ public class JavaFxAudioPlayer {
       }
 
       String[] strings = str.split("/");
-      StringBuilder sb = new StringBuilder(Augustus.getInstance().getName().toLowerCase() + "/temp/musicplayer/");
+      StringBuilder sb = new StringBuilder(Augustus.getInstance().getDataFolder() + "/temp/musicplayer/");
 
       for (int i = 0; i < strings.length - 1; i++) {
          sb.append(strings[i]);

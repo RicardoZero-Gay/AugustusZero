@@ -85,7 +85,7 @@ public class BackgroundShaderManager {
        super();
       this.shadersByName = new HashMap();
       this.selectedShader = (StringProperty)((StringProperty)new StringProperty(ClientSettingsConfigFile.abstractFeature, "SelectedShader", "").withOnValueChanged(obj -> this.selectShader((String)obj))).withValueSupplier(() -> this.getCurrentShaderName());
-      String str = Augustus.getInstance().getName().toLowerCase(Locale.ROOT);
+      String str = Augustus.getInstance().getDataFolder();
       String str2 = str + "/shaders";
       String str3 = str2;
       this.extractResourceFile("assets/augustus/shaders/abraxas.frag", str3, false);

@@ -91,7 +91,7 @@ public class SettingDescriptionManager {
    }
 
    public void initialize() {
-      String str = Augustus.getInstance().getName().toLowerCase() + "/settings/descriptions";
+      String str = Augustus.getInstance().getDataFolder() + "/settings/descriptions";
       String str2 = str;
       ClientFileUtil.extractResource("assets/augustus/Default.yml", str2, true);
       this.loadDescriptions("Default");

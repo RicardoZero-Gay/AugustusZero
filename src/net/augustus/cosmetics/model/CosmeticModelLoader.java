@@ -37,7 +37,7 @@ public abstract class CosmeticModelLoader {
    private File cosmeticsDir;
 
    private void extractBundledCosmetics() {
-      String str = Augustus.getInstance().getName().toLowerCase() + File.separator + "cosmetics";
+      String str = Augustus.getInstance().getDataFolder() + File.separator + "cosmetics";
       String str2 = "assets/augustus/cosmetics/";
       String str3 = str2 + "1.json";
       ClientFileUtil.extractResource(str3, str, true);

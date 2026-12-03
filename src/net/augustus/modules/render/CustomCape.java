@@ -85,7 +85,7 @@ public class CustomCape extends Module implements TickListener {
       this.customCapeTextures = new HashMap();
       this.mojangCapeResources = new HashMap();
       ClientFileUtil.ensureDirectory(this.customCapesDir);
-      String str = Augustus.getInstance().getName().toLowerCase() + "/customcapes";
+      String str = Augustus.getInstance().getDataFolder() + "/customcapes";
       ClientFileUtil.extractResource("assets/augustus/cape/Sky.png", str, false);
       ClientFileUtil.extractResource("assets/augustus/cape/Augustus.png", str, false);
       ClientFileUtil.extractResource("assets/augustus/cape/AugustusAmethyst.png", str, false);

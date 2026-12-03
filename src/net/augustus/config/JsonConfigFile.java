@@ -87,7 +87,7 @@ public abstract class JsonConfigFile implements NamedConfigComponent {
    }
 
    static {
-      BASE_CONFIG_DIR = ClientFileUtil.WORKING_DIR + Augustus.getInstance().getName().toLowerCase(Locale.ROOT);
+      BASE_CONFIG_DIR = ClientFileUtil.WORKING_DIR + Augustus.getInstance().getDataFolder();
    }
 
    public String getDirectoryPath() {
