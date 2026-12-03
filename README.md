@@ -39,12 +39,6 @@
 
 ## 更新内容
 
-### 添加了
-
-- 模块后缀显示：ArrayList 中模块会显示当前模式，如 `Velocity (Intave)`，多模式时显示 `(Multi)`
-- 主菜单右下角署名 `Fixed by 路鸣泽_Zero`
-- TargetHUD 伤害数字：血条左侧显示此次扣血数值（如 `-5`），900 ms 后消失
-
 ### 移除了
 
 - 上述全部后门组件、KillAura 转头降级机制、内置证书与第三方数据外发
@@ -63,8 +57,3 @@
 - **TargetESP**：不渲染、CritVisualizer 不显示、污染全局 GL 状态
 - **CustomCape**：未订阅 tick，披风不飘动
 - **KillAura**：MoveFix 的 Silent 模式未订阅移动输入事件
-
-## 说明
-
-- 客户端显示名为 `AugustusZero`，但配置目录仍为 `augustus/`，不影响已有配置
-- Render 分类的模块默认不在 ArrayList 中显示，可在 ClickGUI 中单独打开
