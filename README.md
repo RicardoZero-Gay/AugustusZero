@@ -1,5 +1,7 @@
 # AugustusZero
 
+> **加入 QQ 群**：`1059322731` ｜ 反馈、更新与使用交流
+
 > **声明：只确保一些基础模块能正常使用，比如 KillAura、Backtrack、TimerRangeV2、LagRange、Autoblock、Scaffold、Cheststealer。**
 
 基于 [yxzeroo/openaugustus](https://github.com/yxzeroo/openaugustus) 的修改版。
@@ -63,3 +65,7 @@
 ---
 
 **署名**：本修改由 **DeepSeek**（模型）与 **AndroidHarness**（开发代理）协助完成。
+
+---
+
+> **如有 bug 请前往 Issues 反馈，不受理渲染类的。**
