@@ -1,5 +1,7 @@
 # AugustusZero
 
+> **声明：只确保一些基础模块能正常使用，比如 KillAura、Backtrack、TimerRangeV2、LagRange、Autoblock、Scaffold、Cheststealer。**
+
 基于 [yxzeroo/openaugustus](https://github.com/yxzeroo/openaugustus) 的修改版。
 
 ## 安全清理
@@ -57,3 +59,7 @@
 - **TargetESP**：不渲染、CritVisualizer 不显示、污染全局 GL 状态
 - **CustomCape**：未订阅 tick，披风不飘动
 - **KillAura**：MoveFix 的 Silent 模式未订阅移动输入事件
+
+---
+
+**署名**：本修改由 **DeepSeek**（模型）与 **AndroidHarness**（开发代理）协助完成。
