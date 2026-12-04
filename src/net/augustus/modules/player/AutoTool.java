@@ -6,7 +6,6 @@ import net.augustus.modules.Categorys;
 import net.augustus.modules.Module;
 import net.augustus.settings.BooleanValue;
 import net.augustus.utils.player.SilentSlotManager;
-import net.augustus.utils.world.BlockUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.enchantment.Enchantment;
@@ -36,6 +35,7 @@ public class AutoTool extends Module implements TickListener {
    private final BooleanValue onlyAtSneak;
 
    private int selectedSlot = -1;
+   private int previousSilentSlot = -1;
 
    public AutoTool() {
       super("AutoTool", "AutoWerkzeug", new Color(237, 237, 0), Categorys.PLAYER);
@@ -58,22 +58,50 @@ public class AutoTool extends Module implements TickListener {
 
    @Override
    public void updateEventSubscriptions() {
+      // TickPhase.TICK dispatches to onTick2() (case 5) and runs inside runTick, before
+      // the click packets for that tick are sent. PRE runs before runTick entirely, so
+      // a slot change applied there arrived one tick late and lost the mining action.
+      
       this.toggleEventSubscription((byte)40);
    }
 
+   /**
+    * Phase bridge: the event bus only dispatches to the TickListener, so every phase
+    * (PRE / TICK / POST) ends up here. Only the TICK phase is used.
+    */
    @Override
    public void onTick() {
+   }
+
+   @Override
+   public void onTick2() {
+      try {
+         this.tickOnce();
+      } catch (Throwable throwable) {
+         System.err.println("[AutoTool] tick failed: " + throwable);
+      }
+   }
+
+   @Override
+   public void onTick3() {
+   }
+
+   @Override
+   public void onTick4() {
+   }
+
+   @Override
+   public void onTick5() {
+   }
+
+   private void tickOnce() {
       if (mc.thePlayer == null || mc.theWorld == null || mc.playerController == null) {
          return;
       }
 
       if (this.onlyAtSneak.getValue() && !mc.gameSettings.keyBindSneak.isKeyDown()) {
          this.selectedSlot = -1;
-         return;
-      }
-
-      if (BlockUtil.isScaffoldActiveAndValid()) {
-         this.selectedSlot = -1;
+         this.applySlot(-1);
          return;
       }
 
@@ -81,6 +109,7 @@ public class AutoTool extends Module implements TickListener {
 
       if (!mining) {
          this.selectedSlot = -1;
+         this.applySlot(-1);
          return;
       }
 
@@ -88,6 +117,7 @@ public class AutoTool extends Module implements TickListener {
 
       if (hit == null || hit.typeOfHit != MovingObjectType.BLOCK || hit.getBlockPos() == null) {
          this.selectedSlot = -1;
+         this.applySlot(-1);
          return;
       }
 
@@ -95,10 +125,22 @@ public class AutoTool extends Module implements TickListener {
 
       if (state == null) {
          this.selectedSlot = -1;
+         this.applySlot(-1);
          return;
       }
 
       Block block = state.getBlock();
+
+      if (block == null) {
+         this.selectedSlot = -1;
+         this.applySlot(-1);
+         return;
+      }
+
+      // Compare against the tool that is actually in hand. Inventory stacks report a
+      // strength for every block (their getItem().getStrVsBlock), while the vanilla
+      // ItemTool path returns 1.0 unless the block is in its effective set, so the
+      // old "current item" baseline was always inflated and nothing ever scored higher.
       double best = this.scoreMiningTool(mc.thePlayer.inventory.getCurrentItem(), block);
       int bestSlot = -1;
 
@@ -118,18 +160,45 @@ public class AutoTool extends Module implements TickListener {
       }
 
       this.selectedSlot = bestSlot;
+      this.applySlot(bestSlot);
+   }
 
-      if (bestSlot < 0) {
+   /**
+    * Applies the chosen slot. The tick event runs after Minecraft has already
+    * resolved the silent slot for this tick, so a request issued here would never be
+    * read - the held item has to be set directly.
+    */
+   /**
+    * Applies the chosen slot. TickPhase.TICK runs before runTick's slot resolution,
+    * so the change has to go through the silent slot request; the held item is also
+    * set so the player sees the switch, but the packet side comes from the manager.
+    */
+   private void applySlot(int slot) {
+      if (slot < 0) {
+         this.previousSilentSlot = -1;
+         SilentSlotManager.resetSlot(mc.thePlayer.inventory.currentItem);
+
+         int real = SilentSlotManager.realHotbarSlot;
+
+         if (mc.thePlayer.inventory.currentItem != real) {
+            mc.thePlayer.inventory.currentItem = real;
+            mc.playerController.syncCurrentPlayItem();
+         }
+
          return;
       }
 
-      if (this.silent.getValue()) {
-         SilentSlotManager.requestSlot(this, (byte)SLOT_PRIORITY, bestSlot, true);
-      } else if (mc.thePlayer.inventory.currentItem != bestSlot) {
-         mc.thePlayer.inventory.currentItem = bestSlot;
-         mc.playerController.syncCurrentPlayItem();
+      // The manager works with the real hotbar slot; AutoTool always chooses one of
+      // 0..8, so realHotbarSlot is left alone and the mapping stays 1:1.
+      SilentSlotManager.requestSlot(this, (byte)SLOT_PRIORITY, slot, this.silent.getValue());
+      this.previousSilentSlot = slot;
+
+      if (mc.thePlayer.inventory.currentItem != slot) {
+         mc.thePlayer.inventory.currentItem = slot;
       }
    }
+
+
 
    /** Mining score: real block strength, tool enchantments, minus wear. */
    private double scoreMiningTool(ItemStack stack, Block block) {

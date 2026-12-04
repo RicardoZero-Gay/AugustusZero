@@ -183,11 +183,21 @@ public class LiquidGlassTargetHudMode extends AbstractTargetHudMode {
                String text = "-" + Math.round(healthLoss);
 
                if (net.augustus.font.FontManager.consolas30 != null) {
-                  // Bar occupies b2..b2+n at b3..b3+b; the loss label sits inset on the
-                  // left edge and slightly above the bar centre.
-                  net.augustus.font.FontManager.consolas30.drawString(
-                     text, (double)((float)b2 + 3.0F), (double)((float)b3 - 2.0F), 0xFFFF5555
-                  );
+                  // Bar occupies b2..b2+n at b3..b3+b; the loss label sits fully above
+                  // the bar, left-aligned with it, in the larger HUD font.
+                  net.augustus.font.CustomFontUtil lossFont = net.augustus.font.FontManager.consolas40;
+
+                  if (lossFont == null) {
+                     lossFont = net.augustus.font.FontManager.consolas32;
+                  }
+
+                  if (lossFont == null) {
+                     lossFont = net.augustus.font.FontManager.consolas30;
+                  }
+
+                  if (lossFont != null) {
+                     lossFont.drawString(text, (double)((float)b2), (double)((float)b3 - 24.0F), 0xFFFF5555);
+                  }
                }
             }
          }

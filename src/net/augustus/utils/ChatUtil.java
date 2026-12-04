@@ -24,6 +24,11 @@ public class ChatUtil implements MC {
       }
    }
 
+   /** Chat prefix tag shown in front of every client message. */
+   public static String getNameTag() {
+      return "Zero";
+   }
+
    public static void sendPrefixedChat(String str, String str2) {
       printRawChat("§6[§9" + str + "§6] §7" + str2);
    }
@@ -40,7 +45,7 @@ public class ChatUtil implements MC {
    }
 
    public static void sendChat3(String str) {
-      sendPrefixedChat(Augustus.getInstance().getName(), str);
+      sendPrefixedChat(getNameTag(), str);
    }
 
    public static void sendChat(Object obj) {
