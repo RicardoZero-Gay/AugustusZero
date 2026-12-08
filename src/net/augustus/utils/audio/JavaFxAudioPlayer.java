@@ -1,11 +1,11 @@
-package net.augustus.utils.audio;
+package net.augustus.utils.audio
 
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import javazoom.jl.player.Player;
-import net.augustus.Augustus;
-import net.augustus.utils.file.ClientFileUtil;
+import java.io.BufferedInputStream
+import java.io.File
+import java.io.FileInputStream
+import javazoom.jl.player.Player
+import net.augustus.Augustus
+import net.augustus.utils.file.ClientFileUtil
 
 /**
  * Lightweight MP3 player used for the client start-up sound, MLG music and the
@@ -27,7 +27,7 @@ public class JavaFxAudioPlayer {
       }
 
       String[] strings = str.split("/");
-      StringBuilder sb = new StringBuilder(Augustus.getInstance().getDataFolder() + "/temp/musicplayer/");
+      StringBuilder sb = new StringBuilder(Augustus.getInstance().getName().toLowerCase() + "/temp/musicplayer/");
 
       for (int i = 0; i < strings.length - 1; i++) {
          sb.append(strings[i]);

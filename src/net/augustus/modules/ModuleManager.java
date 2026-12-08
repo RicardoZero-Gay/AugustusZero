@@ -435,6 +435,8 @@ public class ModuleManager {
    public final Shadow shadow;
    public final AutoTool autoTool;
    public final ThrowPearl throwPearl;
+   /** Dango Music（Kotlin 实现，反射创建；可能为 null）。 */
+   public final Object dangoMusic;
    public final Teleport teleport;
    public final Phase phase;
    public final Regen regen;
@@ -691,6 +693,7 @@ public class ModuleManager {
       this.shadow = new Shadow();
       this.autoTool = new AutoTool();
       this.throwPearl = new ThrowPearl();
+      this.dangoMusic = ExternalModules.createDangoMusic();
       this.teleport = new Teleport();
       this.phase = new Phase();
       this.regen = new Regen();

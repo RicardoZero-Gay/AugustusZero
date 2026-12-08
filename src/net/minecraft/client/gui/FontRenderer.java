@@ -841,7 +841,7 @@ public class FontRenderer implements MC, IFontRenderer, IResourceManagerReloadLi
       return this.drawStringInternal(str, f, f2, n, flag, true, true, false, 1.0F);
    }
 
-   private int getCharWidth(char ch) {
+   public int getCharWidth(char ch) {
       return Math.round(this.getCharWidthFloat(ch));
    }
 
