@@ -399,7 +399,10 @@ public abstract class Module extends AbstractFeature implements MC, Comparable {
       }
 
       if (!this.rawSuffix.equals("")) {
-         this.setSuffix(this.rawSuffix);
+         // PATCH: applySuffix directly - setSuffix() debounces on an unchanged
+         // rawSuffix, which stopped the ArrayList Suffix/Casing options from
+         // ever re-formatting already-rendered entries.
+         this.applySuffix(this.rawSuffix);
       }
 
       if (ClientManagers.moduleManager.arrayList.font.getSelectedValue().equals("Minecraft")) {

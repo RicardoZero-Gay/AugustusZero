@@ -52,8 +52,12 @@ import net.augustus.modules.world.NoPlaceDelay;
 import net.augustus.events.listeners.LeftClickListener;
 import net.augustus.events.EventGameLoop;
 import net.augustus.events.listeners.ClickListener;
+import net.augustus.discord.DiscordRpcManager;
+import net.augustus.events.listeners.BestClickTimingListener;
+import net.augustus.events.listeners.RunGameLoopListener;
+import net.augustus.events.listeners.RunTickListener;
+import net.augustus.events.listeners.PostTickListener;
 import net.augustus.events.listeners.WindowResizeListener;
-import net.augustus.render.GpuVendorDetector;
 import net.augustus.commands.impl.ClickerCommand;
 import net.augustus.utils.HolidayDetector;
 import net.augustus.utils.network.PacketFlushMarker;
@@ -876,6 +880,10 @@ public class Minecraft implements IThreadListener {
       if (!isControlFlowFlag) {
          if (n10 != 0) {
             this.runScheduledTasks();
+         }
+
+         if (this.thePlayer != null && this.theWorld != null && RunTickListener.onRunTick().isCancelled()) {
+            return;
          }
 
          this.remainingTicksInFrame = n;
@@ -2172,6 +2180,7 @@ public class Minecraft implements IThreadListener {
                                           n10 = 0;
                                        }
 
+BestClickTimingListener.onBestClickTiming();
                                        EventClick.clicksThisTick = n10;
                                        ClickButtonType left = ClickButtonType.LEFT;
                                        boolean isKeyDown = this.gameSettings.keyBindUseItem.isKeyDown();
@@ -5028,6 +5037,10 @@ public class Minecraft implements IThreadListener {
          mc.realTimer.updateTimer();
       }
 
+      if (this.thePlayer != null && this.theWorld != null) {
+         RunGameLoopListener.onRunGameLoop();
+      }
+
       float f;
       exitBlock4: {
          f = this.timer.renderPartialTicks;
@@ -5421,6 +5434,10 @@ public class Minecraft implements IThreadListener {
             while (true) {
                if (n11 < this.timer.elapsedTicks) {
                   this.runTick(n10 - n11, n11);
+                  if (this.thePlayer != null && this.theWorld != null) {
+                     PostTickListener.onPostTick();
+                  }
+
                   n11++;
                   if (!flag4) {
                      break;
@@ -5558,7 +5575,7 @@ public class Minecraft implements IThreadListener {
                break exitBlock28;
             }
 
-            isToggled = GpuVendorDetector.isNvidia();
+            isToggled = ClientManagers.moduleManager.motionBlur.isToggled();
          }
 
          exitBlock29:
@@ -7158,6 +7175,10 @@ public class Minecraft implements IThreadListener {
       networkManager.sendPacket(new C00PacketLoginStart(this.getSession().getProfile()));
       this.myNetworkManager = networkManager;
       String str3 = "Ingame";
+      DiscordRpcManager discordRpcManager = Augustus.getInstance().getDiscordRpcManager();
+      if (discordRpcManager != null) {
+         discordRpcManager.updatePresence("Playing lonely in singleplayer", str3);
+      }
    }
 
    public ListenableFuture addPriorityScheduledTask(Callable callable) {

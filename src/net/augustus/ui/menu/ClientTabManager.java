@@ -9,6 +9,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class ClientTabManager {
    private final List tabs = new CopyOnWriteArrayList();
    public IrcMenuTab ircMenuTab;
+   public AIChatTab aiChatTab;
    public ClientMenuTab activeTab;
    private static Setting[] cachedSettingsGuard;
 
@@ -25,6 +26,8 @@ public class ClientTabManager {
       this.tabs.add(new ChangelogMenuTab());
       this.ircMenuTab = new IrcMenuTab();
       this.tabs.add(this.ircMenuTab);
+      this.aiChatTab = new AIChatTab();
+      this.tabs.add(this.aiChatTab);
       this.tabs.add(new CreditsMenuTab());
       if (cachedSettingsGuard2 != null) {
          Setting.setControlFlowMarker("Q5lUuc");

@@ -13,8 +13,20 @@ import org.newdawn.slick.UnicodeFont;
 import org.newdawn.slick.font.effects.ColorEffect;
 
 public class UnicodeFontRenderer {
+   private static final java.util.List<UnicodeFontRenderer> INSTANCES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+   /** PATCH(startup): fills queued glyph pages in small batches, called from the game-loop event. */
+   public static void pumpGlyphQueues(int maxPerFont) {
+      for (UnicodeFontRenderer renderer : INSTANCES) {
+         try {
+            renderer.unicodeFont.loadGlyphs(maxPerFont);
+         } catch (Throwable throwable) {
+         }
+      }
+   }
    private final Font awtFont;
    private final UnicodeFont unicodeFont;
+   { INSTANCES.add(this); }
    private final GlStateSaver glStateSaver = GlStateSaver.create();
    private final float scaleFactor;
 
@@ -55,20 +67,30 @@ public class UnicodeFontRenderer {
       this.scaleFactor = (float)new ScaledResolution(Minecraft.getMinecraft()).getScaleFactor();
       this.unicodeFont = new UnicodeFont(font.deriveFont(0, (float)font.getSize() / 2.0F * this.scaleFactor));
       this.awtFont = font;
-      this.unicodeFont.addGlyphs(0, 8303);
+      this.unicodeFont.addGlyphs(0, 255);
       this.unicodeFont.addGlyphs("❤");
       this.unicodeFont.getEffects().add(new ColorEffect(Color.WHITE));
       this.loadGlyphs();
+      // PATCH(startup): the remaining 8302 glyphs are queued and
+      // filled in by pumpGlyphQueues() from the render loop -
+      // eager-loading all 8303 glyphs x 13 fonts took ~21 s.
+      this.unicodeFont.addGlyphs(255, 8303);
    }
 
    public UnicodeFontRenderer(Font font, float f) {
+      long startNanos = System.nanoTime();
       this.scaleFactor = f;
       this.unicodeFont = new UnicodeFont(font.deriveFont(0, (float)font.getSize() / 2.0F * this.scaleFactor));
       this.awtFont = font;
-      this.unicodeFont.addGlyphs(0, 8303);
+      this.unicodeFont.addGlyphs(0, 255);
       this.unicodeFont.addGlyphs("❤");
       this.unicodeFont.getEffects().add(new ColorEffect(Color.WHITE));
       this.loadGlyphs();
+      // PATCH(startup): the remaining 8302 glyphs are queued and
+      // filled in by pumpGlyphQueues() from the render loop -
+      // eager-loading all 8303 glyphs x 13 fonts took ~21 s.
+      this.unicodeFont.addGlyphs(255, 8303);
+      System.out.println("[FontDebug] renderer '" + font.getFontName() + "' scale " + f + " built in " + ((System.nanoTime() - startNanos) / 1000000L) + " ms");
    }
 
    public float drawString(String str, float f, float f2, int n) {

@@ -89,6 +89,7 @@ import net.augustus.settings.BooleanValue;
 import net.augustus.settings.SettingGroup;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.network.Packet;
 
 public class ClientAntiCheat extends Module implements LoadWorldListener, AttackEntityListener, MoveListener, MoveInputListener, UpdateListener, RenderListener, PacketListener, TickListener {
    private final AntiCheatPlayerData antiCheatPlayerData;
@@ -187,16 +188,68 @@ public class ClientAntiCheat extends Module implements LoadWorldListener, Attack
       Augustus.getInstance().getClass();
    }
 
+   private boolean checkEnabled(ModuleMode moduleMode) {
+      BooleanValue booleanValue = (BooleanValue)this.checkToggleSettings.get(moduleMode);
+      return booleanValue == null || booleanValue.getValue();
+   }
+
+   private void tickChecks() {
+      for (ModuleMode moduleMode : (Iterable<ModuleMode>)(this.checks)) {
+         if (this.checkEnabled(moduleMode)) {
+            moduleMode.onTick();
+         }
+      }
+   }
+
+   private void notifyTargetCleared() {
+      for (ModuleMode moduleMode : (Iterable<ModuleMode>)(this.checks)) {
+         if (this.checkEnabled(moduleMode)) {
+            moduleMode.onClearTarget();
+         }
+      }
+   }
+
+   private void resetCheckState() {
+      for (ModuleMode moduleMode : (Iterable<ModuleMode>)(this.checks)) {
+         if (this.checkEnabled(moduleMode)) {
+            moduleMode.resetState();
+         }
+      }
+   }
+
+   @Override
+   public void onPacket4(EventPacket event) {
+      Packet packet = event.getPacket();
+      if (packet == null) {
+         return;
+      }
+
+      for (ModuleMode moduleMode : (Iterable<ModuleMode>)(this.checks)) {
+         if (this.checkEnabled(moduleMode)) {
+            moduleMode.onClientPacket(packet);
+            moduleMode.onPacketEvent(event);
+         }
+      }
+   }
+
+   @Override
+   public void onPacket(EventPacket event) {
+      for (ModuleMode moduleMode : (Iterable<ModuleMode>)(this.checks)) {
+         if (this.checkEnabled(moduleMode)) {
+            moduleMode.onServerPacket(event, (char)0, 0, 0);
+         }
+      }
+   }
+
    @Override
    public void updateEventSubscriptions() {
-      this.onAttackEntity();
+      this.toggleEventSubscription((byte)17);
+      this.toggleEventSubscription((byte)1);
+      this.toggleEventSubscription((byte)26);
+      this.toggleEventSubscription((byte)43);
       this.toggleEventSubscription((byte)28, (byte)20);
       this.toggleEventSubscription((byte)21, (byte)20);
-      this.onAttackEntity();
       this.toggleEventSubscription((byte)32, (byte)10);
-      this.onAttackEntity();
-      this.onAttackEntity();
-      this.onAttackEntity();
    }
 
    @Override
@@ -212,9 +265,11 @@ public class ClientAntiCheat extends Module implements LoadWorldListener, Attack
 
       if (!flag) {
          this.antiCheatPlayerData.resetTarget();
+         this.notifyTargetCleared();
       }
 
       this.antiCheatPlayerData.updateTracking();
+      this.tickChecks();
    }
 
    @Override
@@ -228,18 +283,17 @@ public class ClientAntiCheat extends Module implements LoadWorldListener, Attack
    }
 
    @Override
-   public void onPacket4(EventPacket event) {
-      Augustus.getInstance().getClass();
-   }
-
-   @Override
    public void onTick2() {
       Augustus.getInstance().getClass();
    }
 
    @Override
    public void onMoveInput3(EventMoveInput event) {
-      Augustus.getInstance().getClass();
+      for (ModuleMode moduleMode : (Iterable<ModuleMode>)(this.checks)) {
+         if (this.checkEnabled(moduleMode)) {
+            moduleMode.onMoveInput(event);
+         }
+      }
    }
 
    @Override
@@ -269,6 +323,8 @@ public class ClientAntiCheat extends Module implements LoadWorldListener, Attack
    @Override
    public void onLoadWorld(EventLoadWorld event) {
       this.antiCheatPlayerData.resetTarget();
+      this.notifyTargetCleared();
+      this.resetCheckState();
    }
 
 }

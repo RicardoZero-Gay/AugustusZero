@@ -157,7 +157,7 @@ public class LegitVelocityMode extends VelocityMode implements MoveInputListener
                }
 
                this.hitsSinceLastJump++;
-            } else if (mc.thePlayer.hurtTime == 0) {
+            } else if (mc.thePlayer.hurtTime == 0 && this.legitFailJump.getValue()) {
                if (CombatTargetUtil.getActiveTarget() != null) {
                   EntityLivingBase activeTarget = CombatTargetUtil.getActiveTarget();
                   if (RotationUtil.getNearestPointFromEntity(activeTarget, mc.thePlayer).distanceTo(activeTarget.getPositionEyes(1.0F)) <= this.inReachDistance.getLastValue()) {

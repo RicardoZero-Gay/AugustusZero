@@ -62,6 +62,25 @@
 - **CustomCape**：未订阅 tick，披风不飘动
 - **KillAura**：MoveFix 的 Silent 模式未订阅移动输入事件
 
+## 261221 更新
+
+### WeaponModel（武器模型）修复
+
+- **不渲染**：之前构建的 jar 里 `ItemRenderer` 只 hook 了旧的 KnifeRenderModule，`weaponModel.renderFirstPerson` 的调用从未编译进去；现已带上第一人称渲染钩子
+- **崩溃**：`NoSuchMethodError ModelBox.getQuadList` —— 为 MCP 的 `ModelBox` 补了 getter
+- **贴图/颜色错乱、手部闪动**：引擎之前在 MC 上一轮渲染留下的脏 GL 状态里直接开画；现在武器绘制与手臂绘制前都会重置光照、颜色材质、雾、纹理矩阵、深度函数/写入、alpha test、texenv，并在 pushAttrib 保护内画完自动还原
+- 引擎源码化：整个 `xyz/daikirai` 武器模型引擎（16 个类）与 WeaponModel 模块反编译进源码树，不再依赖二进制补丁
+
+### ClientAntiCheat 修复
+
+- 反编译残骸只订阅了 Move/MoveInput/Render 三个事件，且没有任何代码驱动检查引擎；现已补齐 Update/Attack/Packet/LoadWorld 订阅，并按 ChecksForMyself 开关逐项分发 `onTick`/`onClientPacket`/`onServerPacket`/`onMoveInput`/`onClearTarget`/`resetState`
+- 顺手修掉 `NoJumpDelayA` 里 `null instanceof S08PacketPlayerPosLook` 的反编译死条件
+
+### 其他
+
+- 版本号与主菜单更新日志统一为 `261221`
+- 构建脚本入库：`build_oa.sh`（javac 管线）、`pack_fat.py`（保序打包）、`checklinks.py`（静态链接检查）。构建还需要 `libs/augustus-runtime-deps.jar`、`libs/weaponmodel-geist.jar`（提供 org.joml 二进制）与 dango 的 Kotlin 运行库，游戏资源由 runtime deps 提供
+
 ---
 
 **署名**：本修改由 **DeepSeek**（模型）与 **AndroidHarness**（开发代理）协助完成。

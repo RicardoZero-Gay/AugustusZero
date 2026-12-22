@@ -183,7 +183,22 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
             } else if (chatClickEvent.getAction() == ClickEvent.Action.OPEN_FILE) {
                this.openWebLink(new File(chatClickEvent.getValue()).toURI());
             } else if (chatClickEvent.getAction() == ClickEvent.Action.SUGGEST_COMMAND) {
-               this.setText(chatClickEvent.getValue(), true);
+               // PATCH: a SUGGEST_COMMAND value starting with the chat copy symbol
+               // (U+270D) is the "copy to clipboard" action, not a command to
+               // suggest - put the text on the system clipboard instead.
+               String clickValue = chatClickEvent.getValue();
+               if (clickValue.startsWith("\u270D")) {
+                  String copyText = clickValue.substring(1);
+                  try {
+                     GuiScreen.setClipboardString(copyText);
+                     this.mc.ingameGUI.setRecordPlaying("\u5df2\u590d\u5236\u5230\u526a\u8d34\u677f", false);
+                  } catch (Throwable throwable) {
+                     // clipboard unavailable (e.g. no AWT) - fall back to the input field
+                     this.setText(copyText, true);
+                  }
+               } else {
+                  this.setText(clickValue, true);
+               }
             } else if (chatClickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
                this.sendChatMessage(chatClickEvent.getValue(), false);
             } else {

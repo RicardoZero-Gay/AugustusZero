@@ -138,15 +138,15 @@ public class NameTags extends Module {
 
    private void refreshAvailableFonts() {
       HashSet set = new HashSet<>(Arrays.asList(this.font.getOptions()));
-      set.addAll(new java.util.ArrayList(FontManager.customDynamicFonts.keySet()));
+      set.addAll(new java.util.ArrayList(FontManager.getCustomFontNames()));
       java.util.ArrayList list2 = new java.util.ArrayList(set);
       Collections.sort(list2);
       this.font.setOptions((String[])list2.toArray(new String[0]));
-      this.customFontRenderer = (FormattedUnicodeFontRenderer)FontManager.customFormattedFonts.get(this.font.getSelectedValue());
+      this.customFontRenderer = (FormattedUnicodeFontRenderer)FontManager.getCustomFormattedFont(this.font.getSelectedValue());
    }
 
    private void updateSelectedFont() {
-      this.customFontRenderer = (FormattedUnicodeFontRenderer)FontManager.customFormattedFonts.get(this.font.getSelectedValue());
+      this.customFontRenderer = (FormattedUnicodeFontRenderer)FontManager.getCustomFormattedFont(this.font.getSelectedValue());
    }
 
    public boolean isRenderableEntity(Entity entity) {

@@ -16,6 +16,7 @@ import net.augustus.modules.modes.velocity.KarhuVelocityMode;
 import net.augustus.modules.modes.velocity.FenceVelocityMode;
 import net.augustus.modules.modes.velocity.PushVelocityMode;
 import net.augustus.modules.modes.velocity.PolarBlockVelocityMode;
+import net.augustus.modules.modes.velocity.PolarCancel10VelocityMode;
 import net.augustus.modules.modes.velocity.ReverseVelocityMode;
 import net.augustus.modules.modes.velocity.SpoofVelocityMode;
 import net.augustus.modules.modes.velocity.HypixelTestVelocityMode;
@@ -89,6 +90,7 @@ public class Velocity extends Module implements MoveInputListener, PacketListene
          Grim117VelocityMode.factory(),
          HypixelTestVelocityMode.factory(),
          PolarBlockVelocityMode.factory(),
+         PolarCancel10VelocityMode.factory(),
          FenceVelocityMode.factory()
       };
       this.mode = new MultiModeSetting(this, "Mode", biFunctions);

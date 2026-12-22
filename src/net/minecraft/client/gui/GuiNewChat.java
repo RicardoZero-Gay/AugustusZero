@@ -15,7 +15,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
+import net.minecraft.event.ClickEvent;
+import net.minecraft.event.HoverEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -115,6 +119,21 @@ public class GuiNewChat extends Gui {
    }
 
    public void printChatMessageWithOptionalDeletion(IChatComponent component, int n) {
+      // PATCH: append the copy-to-clipboard symbol to every chat line (server
+      // messages AND client-side debug/notify lines both funnel through here).
+      if (n == 0 && component != null && ClientManagers.moduleManager.augustusServer.isChatCopySymbolEnabled()) {
+         String plain = net.minecraft.util.StringUtils.stripControlCodes(component.getUnformattedText());
+         if (!plain.replace(" ", "").isEmpty() && !plain.endsWith("\u270D")) {
+            ChatComponentText symbol = new ChatComponentText(EnumChatFormatting.DARK_GRAY + "\u270D");
+            ChatStyle style = new ChatStyle()
+               .setChatHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ChatComponentText(EnumChatFormatting.GRAY + "\u590d\u5236\u5230\u526a\u8d34\u677f")))
+               .setChatClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "\u270D" + plain));
+            symbol.setChatStyle(style);
+            component.appendSibling(new ChatComponentText(EnumChatFormatting.RESET + " "));
+            component.appendSibling(symbol);
+         }
+      }
+
       this.setChatLine(component, n, this.mc.ingameGUI.getUpdateCounter(), false);
       logger.info("[CHAT] " + component.getUnformattedText());
    }

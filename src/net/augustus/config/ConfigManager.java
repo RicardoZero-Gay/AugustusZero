@@ -20,6 +20,7 @@ public class ConfigManager {
       super();
       this.moduleSettingsConfig = new ModuleSettingsConfigSection();
       this.moduleConfigStorage = new ModuleConfigStorage();
+      this.moduleConfigStorage.migrateStoredConfigs();
       this.proxyConfig = new ProxyConfigStorage();
       this.accountConfig = new AccountConfigStorage();
       this.clientSettingsConfig = new ClientSettingsConfigFile();

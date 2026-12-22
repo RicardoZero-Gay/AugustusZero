@@ -7,15 +7,10 @@ public class DeveloperCreditsSection extends CreditsSection {
 
    @Override
    public List getMemberLines() {
-      return Arrays.asList("§eE-sound, DasNeueUpdate, EnZaXD", "Creator of Augustus.");
+      return Arrays.asList("§e路鸣泽_Zero", "§fSkidding...");
    }
 
    public DeveloperCreditsSection() {
       super("Developer");
-   }
-
-   @Override
-   public List getSocialLinks() {
-      return Arrays.asList("Discord: florianmichael", "Discord: dereinzigwahreesound", "Discord: dasneueupdate");
    }
 }

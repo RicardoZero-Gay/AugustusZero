@@ -3,24 +3,32 @@ package net.augustus.modules.player;
 import java.awt.Color;
 import net.augustus.events.EventClick;
 import net.augustus.events.listeners.ClickListener;
+import net.augustus.events.listeners.SilentSlotListener;
 import net.augustus.events.listeners.TickListener;
 import net.augustus.modules.Categorys;
 import net.augustus.modules.Module;
 import net.augustus.settings.BooleanValue;
+import net.augustus.utils.player.SilentSlotManager;
 import net.minecraft.item.ItemEnderPearl;
 import net.minecraft.item.ItemStack;
 
 /**
  * Middle-click ender pearl throw, ported from Unfair's ThrowPearl module.
  *
- * One middle click switches to the pearl slot, throws it and (optionally)
- * restores the previous hotbar slot, spread over three ticks so the server sees
- * a normal slot change and use instead of a burst of packets.
+ * The slot switch has to go through the silent slot manager: runTick snaps
+ * inventory.currentItem back to the real hotbar slot on every tick (resetSlot +
+ * tickAndResolveSlot), so a direct slot write between two tick events is undone
+ * before the use-item step can read it. The middle click only arms the state
+ * machine here; the slot requests are issued from onSilentSlot(), the manager
+ * hook that runs after resetSlot() and before the per-tick resolution.
  */
-public class ThrowPearl extends Module implements ClickListener, TickListener {
+public class ThrowPearl extends Module implements ClickListener, TickListener, SilentSlotListener {
+   private static final int SLOT_PRIORITY = 40;
+
    private final BooleanValue swing;
    private final BooleanValue restore;
 
+   /** 1 = pearl slot requested, 2 = pearl in hand, throw now, 3 = restore original slot. */
    private int stage;
    private int originalSlot = -1;
    private int pearlSlot = -1;
@@ -45,14 +53,17 @@ public class ThrowPearl extends Module implements ClickListener, TickListener {
    public void updateEventSubscriptions() {
       this.toggleEventSubscription((byte)7);
       this.toggleEventSubscription((byte)40);
+      this.toggleEventSubscription((byte)34);
    }
 
    @Override
    public void onClick(EventClick event) {
-      // A middle click is dispatched to onClick() with no event, so this callback
-      // itself is the trigger; left clicks arrive in the EventClick overload.
    }
 
+   /**
+    * Middle clicks are dispatched to the no-arg onClick(): ClickButtonType.MID maps
+    * to case 2 in EventClick.call2.
+    */
    @Override
    public void onClick() {
       if (this.stage != 0) {
@@ -73,9 +84,31 @@ public class ThrowPearl extends Module implements ClickListener, TickListener {
       this.stage = 1;
    }
 
+   /**
+    * Runs between SilentSlotManager.resetSlot() and tickAndResolveSlot() on every
+    * tick - the only point where a slot request survives the per-tick wipe.
+    */
+   @Override
+   public void onSilentSlot() {
+      if (mc.thePlayer == null) {
+         this.reset();
+         return;
+      }
+
+      if (this.stage == 1) {
+         SilentSlotManager.requestSlot(this, SLOT_PRIORITY, this.pearlSlot, false);
+         this.stage = 2;
+      } else if (this.stage == 3) {
+         SilentSlotManager.requestSlot(this, SLOT_PRIORITY, this.originalSlot, false);
+         this.stage = 0;
+         this.originalSlot = -1;
+         this.pearlSlot = -1;
+      }
+   }
+
    @Override
    public void onTick() {
-      if (this.stage == 0) {
+      if (this.stage != 2) {
          return;
       }
 
@@ -84,41 +117,14 @@ public class ThrowPearl extends Module implements ClickListener, TickListener {
          return;
       }
 
-      switch (this.stage) {
-         case 1:
-            if (mc.thePlayer.inventory.currentItem != this.pearlSlot) {
-               mc.thePlayer.inventory.currentItem = this.pearlSlot;
-               if (mc.playerController != null) {
-                  mc.playerController.syncCurrentPlayItem();
-               }
-            }
-            this.stage = 2;
-            break;
-         case 2:
-            ItemStack held = mc.thePlayer.inventory.getCurrentItem();
-            if (held != null && held.getItem() instanceof ItemEnderPearl && mc.playerController != null && mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, held)) {
-               if (this.swing.getValue()) {
-                  mc.thePlayer.swingItem();
-               }
-            }
-
-            this.stage = this.restore.getValue() ? 3 : 0;
-            if (this.stage == 0) {
-               this.reset();
-            }
-            break;
-         case 3:
-            if (mc.thePlayer.inventory.currentItem != this.originalSlot) {
-               mc.thePlayer.inventory.currentItem = this.originalSlot;
-               if (mc.playerController != null) {
-                  mc.playerController.syncCurrentPlayItem();
-               }
-            }
-            this.reset();
-            break;
-         default:
-            this.reset();
+      ItemStack held = mc.thePlayer.inventory.getCurrentItem();
+      if (held != null && held.getItem() instanceof ItemEnderPearl && mc.playerController != null) {
+         if (mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, held) && this.swing.getValue()) {
+            mc.thePlayer.swingItem();
+         }
       }
+
+      this.stage = this.restore.getValue() ? 3 : 0;
    }
 
    private void reset() {

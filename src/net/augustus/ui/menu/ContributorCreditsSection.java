@@ -5,17 +5,12 @@ import java.util.List;
 
 public class ContributorCreditsSection extends CreditsSection {
 
-   public ContributorCreditsSection() {
-      super("Contributor");
-   }
-
    @Override
    public List getMemberLines() {
-      return Arrays.asList("§eLCA_MODZ", "Shadow, Model renderer, Hit animations, Old verus fly", "", "§eMuffinMaker, ZDibLO", "Augustus Wiki");
+      return Arrays.asList("§e晚茶", "§fMusicPlayer", "§eDeepSeek,GLM,AndroidHarness", "§f超级贡献者");
    }
 
-   @Override
-   public List getSocialLinks() {
-      return Arrays.asList("Discord: lca_modz", "Discord: muffinmaker", "Discord: zdiblo");
+   public ContributorCreditsSection() {
+      super("Contributor");
    }
 }

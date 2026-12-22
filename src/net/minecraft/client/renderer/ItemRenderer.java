@@ -39,6 +39,7 @@ import org.lwjgl.opengl.GL11;
 public class ItemRenderer {
    private static final ResourceLocation RES_MAP_BACKGROUND = new ResourceLocation("textures/map/map_background.png");
    private static final ResourceLocation RES_UNDERWATER_OVERLAY = new ResourceLocation("textures/misc/underwater.png");
+   private static long lastWeaponModelDebugMs;
    private final Minecraft mc;
    private ItemStack itemToRender;
    private float equippedProgress;
@@ -333,6 +334,7 @@ public class ItemRenderer {
 
    public void renderItemInFirstPerson(float f) {
       if (!Config.isShaderPackLoaded() || !Shaders.isSkipRenderHandMain()) {
+
          float f2 = 1.0F - (this.prevEquippedProgress + (this.equippedProgress - this.prevEquippedProgress) * f);
          EntityPlayerSP thePlayer = this.mc.thePlayer;
          float swingProgress = thePlayer.getSwingProgress(f);
@@ -340,6 +342,28 @@ public class ItemRenderer {
          this.rotateAroundXAndY(f3, thePlayer.prevRotationYaw + (thePlayer.rotationYaw - thePlayer.prevRotationYaw) * f);
          this.setLightMapFromPlayer(thePlayer);
          this.rotateWithPlayerRotations(thePlayer, f);
+         boolean weaponModelCanRender = ClientManagers.moduleManager.weaponModel.canRenderFirstPerson(thePlayer);
+         long weaponModelDebugNow = System.currentTimeMillis();
+         boolean weaponModelDebugDue = weaponModelDebugNow - lastWeaponModelDebugMs > 10000L;
+         if (weaponModelDebugDue) {
+            lastWeaponModelDebugMs = weaponModelDebugNow;
+            System.out.println("[WeaponModel] fp hook: canRender=" + weaponModelCanRender);
+         }
+         if (weaponModelCanRender) {
+            GlStateManager.enableRescaleNormal();
+            try {
+               if (ClientManagers.moduleManager.weaponModel.renderFirstPerson(thePlayer, f)) {
+                  GlStateManager.popMatrix();
+                  if (weaponModelDebugDue) {
+                     System.out.println("[WeaponModel] fp hook: drew first-person weapon");
+                  }
+                  return;
+               }
+            } finally {
+               GlStateManager.disableRescaleNormal();
+               RenderHelper.disableStandardItemLighting();
+            }
+         }
          GlStateManager.enableRescaleNormal();
          GlStateManager.pushMatrix();
          if (ClientManagers.moduleManager.customItemPos.isToggled() && ClientManagers.moduleManager.customItemPos.leftHand.getValue()) {

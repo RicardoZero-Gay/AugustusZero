@@ -5,6 +5,7 @@ import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.util.List;
 import net.augustus.ClientManagers;
+import net.augustus.modules.render.IRCTag;
 import net.augustus.render.RenderUtil;
 import net.augustus.utils.render.ColorUtil;
 import net.augustus.events.listeners.RenderEntityListener;
@@ -870,6 +871,13 @@ public abstract class RendererLivingEntity extends Render {
 
                if (ClientManagers.moduleManager.murdererFinder.isMurderer(name)) {
                   displayNameString = displayNameString + " §7[§4Murderer§7]§9";
+               }
+
+               if (entity == this.renderManager.livingPlayer) {
+                  IRCTag ircTag = ClientManagers.moduleManager.ircTag;
+                  if (ircTag != null && ircTag.isToggled() && ircTag.inGame.getValue()) {
+                     displayNameString = displayNameString + ircTag.getTag();
+                  }
                }
             }
 

@@ -36,6 +36,8 @@ import java.io.InputStream;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import net.augustus.modules.ModuleManager;
+import net.augustus.modules.render.IRCTag;
+import net.augustus.discord.DiscordRpcManager;
 import net.augustus.utils.TimeHelper;
 import net.minecraft.client.Minecraft;
 
@@ -90,7 +92,7 @@ public class Augustus {
       this.devMode = false;
       this.betaMode = false;
       this.name = "Augustus";
-      this.version = "b4.23.3";
+      this.version = "261221";
       this.authors = "E-sound, DasNeueUpdate, EnZaXD";
       this.clientColor = new Color(41, 146, 222).getRGB();
       this.proxy = null;
@@ -109,8 +111,6 @@ public class Augustus {
    }
 
    public void start() {
-      MoreCosmeticsBootstrap.initialize(1);
-
       try {
          this.initializeClient();
       } catch (Throwable e) {
@@ -147,8 +147,13 @@ public class Augustus {
       runStage("background shaders", () -> this.backgroundShaderManager = new BackgroundShaderManager());
       ClientManagers.init();
       runStage("click gui", () -> this.clickGui = new ClickGuiScreen());
-      runStage("setting descriptions", () -> this.settingDescriptionManager.initialize());
-      runStage("setting names", () -> this.settingNameManager.initialize());
+      // PATCH(startup): the two yaml/text managers take ~2.5 s together and are
+      // only consumed by GUI tooltips - load them off-thread. Their internal
+      // file watchers already reload asynchronously, so this matches the
+      // existing design. The GUI briefly shows unlocalized entries if opened
+      // within the first seconds.
+      java.util.concurrent.CompletableFuture.runAsync(() -> runStage("setting descriptions", () -> this.settingDescriptionManager.initialize()));
+      java.util.concurrent.CompletableFuture.runAsync(() -> runStage("setting names", () -> this.settingNameManager.initialize()));
       runStage("tabs", () -> this.clientTabManager.initTabs());
       runStage("configs", () -> this.configManager.loadAll());
       
@@ -163,6 +168,9 @@ public class Augustus {
          System.err.println("Failed to save sound");
       }
 
+      // cosmetics core is not needed during startup - build it last
+      MoreCosmeticsBootstrap.initialize(1);
+
       CompletableFuture.runAsync(() -> {
          try {
             ViaAugustus.initialize();
@@ -173,11 +181,17 @@ public class Augustus {
    }
 
    private static void runStage(String label, Runnable action) {
+      long startNanos = System.nanoTime();
       try {
          action.run();
       } catch (Throwable throwable) {
          System.err.println("[Augustus] optional stage failed: " + label + " (" + throwable + ")");
          throwable.printStackTrace();
+      } finally {
+         long tookMs = (System.nanoTime() - startNanos) / 1000000L;
+         if (tookMs >= 1L) {
+            System.out.println("[Augustus] startup stage '" + label + "' took " + tookMs + " ms");
+         }
       }
    }
 
@@ -232,7 +246,7 @@ public class Augustus {
    }
 
    public String getVersion() {
-      return "b4.23.3";
+      return "261221";
    }
 
    public String getAuthors() {
@@ -355,15 +369,33 @@ public class Augustus {
       }
    }
 
+   private DiscordRpcManager discordRpcManager;
+
+   public DiscordRpcManager getDiscordRpcManager() {
+      if (this.discordRpcManager == null) {
+         try {
+            this.discordRpcManager = new DiscordRpcManager();
+         } catch (Throwable throwable) {
+         }
+      }
+
+      return this.discordRpcManager;
+   }
+
    public int getUserLevel() {
       return -1;
    }
 
-   public String getUserRank() {
-      return "";
-   }
+   /** Colored "[IRCID][Rank]" tag from the IRCTag module, or "" while disabled. */
+   public String getUserTagPrefix() {
+      try {
+         IRCTag ircTag = this.getModuleManager().ircTag;
+         if (ircTag != null && ircTag.isToggled() && ircTag.mainMenu.getValue()) {
+            return ircTag.getTag();
+         }
+      } catch (Throwable throwable) {
+      }
 
-   public String getUserRankColor() {
       return "";
    }
 

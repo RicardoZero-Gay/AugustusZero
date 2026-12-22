@@ -12,6 +12,7 @@ import net.augustus.config.crypto.ConfigAesCipher;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.io.File;
+import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import net.minecraft.client.Minecraft;
@@ -72,6 +73,7 @@ public class ModuleConfigStorage extends JsonConfigFile {
          return null;
       } else {
          JsonObject json = (JsonObject)this.readJsonFile(file);
+         ConfigSchemaMigration.migrate(json);
          if (stateMarkers == null) {
             Setting.setControlFlowMarker("AjKSk");
          }
@@ -327,5 +329,27 @@ public class ModuleConfigStorage extends JsonConfigFile {
          114, -27, 95, -64, 18, -101, 73, -38, 126, -9, 44, -87, 61, -122, 7, -55, 89, -16, 35, -78, 103, -41, 52, -94, 67, -128, 21, -63, 98, -11, 76, -49
       };
       ENCRYPTED_MAGIC_HEADER = new byte[]{-82, 83, 1, 0};
+   }
+
+   /** PATCH(port): migrates every stored config json to the current schema. */
+   public int migrateStoredConfigs() {
+      File directory = new File(this.getDirectoryPath(), "configs");
+      File[] files = directory.listFiles(file -> file.isFile() && file.getName().endsWith(".json"));
+      if (files == null) {
+         return 0;
+      }
+
+      int migrated = 0;
+      for (File file : files) {
+         String fileName = file.getName();
+         String configName = fileName.substring(0, fileName.length() - 5);
+         JsonObject json = this.readConfigJson("configs", configName);
+         if (json != null && ConfigSchemaMigration.migrate(json)) {
+            this.writeJsonFile(file, json);
+            migrated++;
+         }
+      }
+
+      return migrated;
    }
 }

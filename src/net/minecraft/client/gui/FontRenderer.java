@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import net.augustus.vendor.OnlineUserRegistry;
-import net.augustus.utils.IrcPlayerTagFormatter;
+import net.augustus.modules.render.IRCTag;
 import net.augustus.font.IFontRenderer;
 import net.augustus.ClientManagers;
 import net.augustus.Augustus;
@@ -915,6 +915,7 @@ public class FontRenderer implements MC, IFontRenderer, IResourceManagerReloadLi
    }
 
    public int drawStringInternal(String str, float f, float f2, int n, boolean flag, boolean flag2, boolean flag3, boolean flag4, float f3) {
+      str = IRCTag.applyNameTag(str);
       this.enableAlpha();
       if (this.blend) {
          GlStateManager.getBlendState(this.oldBlendState);

@@ -81,8 +81,8 @@ public class ArrayList extends Module implements GuiScaleListener, RenderListene
       this.yPos = new DoubleValue(this, "Y-Pos", 0.0, 0.0, 100.0, 2);
       this.side = new StringValue(this, "Side", "Right", new String[]{"Left", "Right"});
       this.sorting = new StringValue(this, "Sorting", "Length", new String[]{"Alphabet", "Length"});
-      this.suffix = new StringValue(this, "Suffix", "Dash", new String[]{"None", "Simple", "Dash", "Bracket", "Colon", "Custom"});
-      this.customSuffix = (TextInputSetting)new TextInputSetting(this, "CustomSuffix", "?").withVisibility(() -> this.isCustomSuffixVisible());
+      this.suffix = (StringValue)new StringValue(this, "Suffix", "Dash", new String[]{"None", "Simple", "Dash", "Bracket", "Colon", "Custom"}).withChangeListener(() -> this.recalculateModuleDimensions());
+      this.customSuffix = (TextInputSetting)((TextInputSetting)new TextInputSetting(this, "CustomSuffix", "?")).withChangeListener(() -> this.recalculateModuleDimensions()).withVisibility(() -> this.isCustomSuffixVisible());
       StringValue booleansSetting2 = (StringValue)new StringValue(this, "SuffixCasing", "Default", new String[]{"Default", "UpperCase", "LowerCase"}).withVisibility(() -> this.isSuffixCasingVisible());
       SettingChangeListener listener = () -> this.recalculateModuleDimensions();
       this.suffixCasing = (StringValue)booleansSetting2.withChangeListener(listener);
@@ -160,7 +160,7 @@ public class ArrayList extends Module implements GuiScaleListener, RenderListene
       this.toggleAnimation2 = (StringValue)booleansSetting5.withChangeListener(listener);
       this.animationTime = new DoubleValue(this, "AnimationTime", 520.0, 0.0, 2000.0, 0).visibleWhen(() -> this.isAnimationTimeVisible());
       this.glStateSaver = GlStateSaver.create();
-      this.customFont = FontManager.robotoArrayList;
+      this.customFont = FontManager.getArrayListFont("Roboto");
       this.animationsEnabled = true;
       this.lastFontSize = 0;
       this.fontRenderer = mc.fontRendererObj;
@@ -422,46 +422,46 @@ public class ArrayList extends Module implements GuiScaleListener, RenderListene
    public void updateSelectedFont() {
       switch (this.font.getSelectedValue()) {
          case "Verdana":
-            this.customFont = FontManager.verdanaArrayList;
+            this.customFont = FontManager.getArrayListFont("Verdana");
             break;
          case "Roboto":
-            this.customFont = FontManager.robotoArrayList;
+            this.customFont = FontManager.getArrayListFont("Roboto");
             break;
          case "Arial":
-            this.customFont = FontManager.arialArrayList;
+            this.customFont = FontManager.getArrayListFont("Arial");
             break;
          case "Comfortaa":
-            this.customFont = FontManager.comfortaaArrayList;
+            this.customFont = FontManager.getArrayListFont("Comfortaa");
             break;
          case "Esp":
-            this.customFont = FontManager.espArrayList;
+            this.customFont = FontManager.getArrayListFont("Esp");
             break;
          case "GoldBil":
-            this.customFont = FontManager.goldBillArrayList;
+            this.customFont = FontManager.getArrayListFont("GoldBil");
             break;
          case "Jello":
-            this.customFont = FontManager.jelloArrayList;
+            this.customFont = FontManager.getArrayListFont("Jello");
             break;
          case "ProductSans":
-            this.customFont = FontManager.productSansArrayList;
+            this.customFont = FontManager.getArrayListFont("ProductSans");
             break;
          case "MuseoSans":
-            this.customFont = FontManager.museoSansArrayList;
+            this.customFont = FontManager.getArrayListFont("MuseoSans");
             break;
          case "Borel":
-            this.customFont = FontManager.borelArrayList;
+            this.customFont = FontManager.getArrayListFont("Borel");
             break;
          case "Rubik":
-            this.customFont = FontManager.rubikArrayList;
+            this.customFont = FontManager.getArrayListFont("Rubik");
             break;
          case "RubikBold":
-            this.customFont = FontManager.rubikBoldArrayList;
+            this.customFont = FontManager.getArrayListFont("RubikBold");
             break;
          case "Tahoma":
-            this.customFont = FontManager.tahomaArrayList;
+            this.customFont = FontManager.getArrayListFont("Tahoma");
             break;
          case "TahomaBold":
-            this.customFont = FontManager.tahomaBoldArrayList;
+            this.customFont = FontManager.getArrayListFont("TahomaBold");
             break;
          default:
             DynamicFontUtil customDynamicFont = FontManager.getCustomDynamicFont(this.font.getSelectedValue());
@@ -481,7 +481,7 @@ public class ArrayList extends Module implements GuiScaleListener, RenderListene
 
    private void refreshFontOptions() {
       HashSet set = new HashSet<>(Arrays.asList(this.font.getOptions()));
-      set.addAll(new java.util.ArrayList(FontManager.customDynamicFonts.keySet()));
+      set.addAll(new java.util.ArrayList(FontManager.getCustomFontNames()));
       java.util.ArrayList list2 = new java.util.ArrayList(set);
       Collections.sort(list2);
       this.font.setOptions((String[])list2.toArray(new String[0]));

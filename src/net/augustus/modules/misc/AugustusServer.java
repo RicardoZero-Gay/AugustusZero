@@ -167,23 +167,6 @@ public class AugustusServer extends Module implements TickListener, RenderListen
 
       }
 
-      if (packet instanceof S02PacketChat && this.chatCopySymbol.getValue()) {
-         S02PacketChat packet3 = (S02PacketChat)packet;
-         if (packet3.getType() == 2) {
-            return;
-         }
-
-         String str4 = StringUtils.stripControlCodes(packet3.getChatComponent().getUnformattedText());
-         if (!str4.replace(" ", "").isEmpty()) {
-            ChatComponentText chatComponentText = new ChatComponentText(EnumChatFormatting.DARK_GRAY + Character.toString((char)Integer.parseInt("270D", 16)));
-            ChatStyle chatStyle = new ChatStyle()
-               .setChatHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ChatComponentText(EnumChatFormatting.GRAY + "Copy message")))
-               .setChatClickEvent(new ClickEvent(net.minecraft.event.ClickEvent.Action.SUGGEST_COMMAND, str4));
-            chatComponentText.setChatStyle(chatStyle);
-            packet3.getChatComponent().appendSibling(new ChatComponentText(EnumChatFormatting.RESET + " "));
-            packet3.getChatComponent().appendSibling(chatComponentText);
-         }
-      }
    }
 
    public void onRender(float f, ScaledResolution sr) {
@@ -293,12 +276,7 @@ public class AugustusServer extends Module implements TickListener, RenderListen
             .drawStringWithShadow(
                "Username: §e"
                   + Augustus.getInstance().getUsername()
-                  + "§7 [§e"
-                  + Augustus.getInstance().getUserLevel()
-                  + "§7]§r ["
-                  + Augustus.getInstance().getUserRankColor()
-                  + Augustus.getInstance().getUserRank()
-                  + "§r]",
+                  + Augustus.getInstance().getUserTagPrefix(),
                2.0F,
                2.0F,
                -1
@@ -357,6 +335,11 @@ public class AugustusServer extends Module implements TickListener, RenderListen
          case "Sigma":
             ClientSounds.playSound(ClientSounds.AUGUSTUS_TEXTURE11);
       }
+   }
+
+
+   public boolean isChatCopySymbolEnabled() {
+      return this.chatCopySymbol.getValue();
    }
 
    private static void reportChatTelemetry(String str) {

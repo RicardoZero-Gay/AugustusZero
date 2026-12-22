@@ -32,12 +32,7 @@ public class AbstractMainMenuScreen extends AugustusGuiScreen {
       this.drawString(str, f, 2.0F);
       String str2 = "§e"
          + Augustus.getInstance().getUsername()
-         + " §7[§e"
-         + Augustus.getInstance().getUserLevel()
-         + "§7]§r ["
-         + Augustus.getInstance().getUserRankColor()
-         + Augustus.getInstance().getUserRank()
-         + "§r]";
+         + Augustus.getInstance().getUserTagPrefix();
       float f4 = 2.0F;
       this.drawString(str2, 2.0F, f4);
       String str3 = "Created by " + instance.getAuthors();

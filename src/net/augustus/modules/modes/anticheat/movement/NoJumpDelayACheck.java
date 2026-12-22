@@ -43,7 +43,7 @@ public class NoJumpDelayACheck extends ModuleMode {
 
    @Override
    public void onServerPacket(EventPacket event, char ch, int n, int n2) {
-      if (null instanceof S08PacketPlayerPosLook) {
+      if (event.getPacket() instanceof S08PacketPlayerPosLook) {
          this.awaitingTeleportConfirm = true;
       }
    }

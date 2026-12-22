@@ -62,13 +62,32 @@ public class AttackEffects extends Module implements AttackEntityListener {
    @Override
    public void onAttackEntity(EventAttackEntity event) {
       if (event.getTarget() != null) {
+         net.minecraft.entity.Entity target = event.getTarget();
+         java.util.Random random = mc.thePlayer != null ? mc.thePlayer.getRNG() : new java.util.Random();
+         double cx = target.posX;
+         double cy = target.getEntityBoundingBox().minY + target.height / 2.0;
+         double cz = target.posZ;
+
          for (Entry entry : (Iterable<Entry>)(this.particleSettingsMap.entrySet())) {
             if (((BooleanValue)((TuplePair)entry.getValue()).getFirst()).getValue()) {
+               EnumParticleTypes type = (EnumParticleTypes)entry.getKey();
+               int count = (int)((DoubleValue)((TuplePair)entry.getValue()).getSecond()).getValue();
+
                try {
-                  for (int i = 0; (double)i < ((DoubleValue)((TuplePair)entry.getValue()).getSecond()).getValue(); i++) {
-                     mc.effectRenderer.emitParticleAtEntity(event.getTarget(), (EnumParticleTypes)entry.getKey());
+                  // PATCH: spawn through EffectRenderer.spawnEffectParticle (the
+                  // S2APacketParticles path) - the old emitParticleAtEntity route
+                  // goes through World.spawnParticle -> RenderGlobal, which drops
+                  // particles when the video setting Particles = Minimal.
+                  for (int i = 0; i < count; i++) {
+                     double vx = (random.nextDouble() - 0.5) * 0.3;
+                     double vy = random.nextDouble() * 0.3;
+                     double vz = (random.nextDouble() - 0.5) * 0.3;
+                     double px = cx + (random.nextDouble() - 0.5) * (double)target.width;
+                     double py = cy + (random.nextDouble() - 0.5) * (double)target.height * 0.6;
+                     double pz = cz + (random.nextDouble() - 0.5) * (double)target.width;
+                     mc.effectRenderer.spawnEffectParticle(type.getParticleID(), px, py, pz, vx, vy, vz, new int[0]);
                   }
-               } catch (Exception e) {
+               } catch (Throwable throwable) {
                }
             }
          }

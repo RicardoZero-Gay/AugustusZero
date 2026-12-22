@@ -95,32 +95,6 @@ public class CreditsMenuTab extends ClientMenuTab {
             n5 += this.fontRendererObj.FONT_HEIGHT + 1;
          }
 
-         int n6 = 39 + n5;
-         String str3 = EnumChatFormatting.GOLD + "Social Media ";
-         float f7 = (float)n6;
-         float f8 = 3.0F;
-         ((AugustusGuiScreen)this).drawString(str3, f8, f7);
-         int n7 = 0;
-
-         for (String str5 : (Iterable<String>)(creditsSection.getSocialLinks())) {
-            if (str5.startsWith("Discord")) {
-               str5 = EnumChatFormatting.BLUE.toString() + str5;
-            }
-
-            if (str5.startsWith("GitHub")) {
-               str5 = EnumChatFormatting.GRAY.toString() + str5;
-            }
-
-            if (str5.startsWith("YouTube")) {
-               str5 = EnumChatFormatting.RED.toString() + str5;
-            }
-
-            float f9 = (float)(10 + n6 + n7);
-            float f10 = 3.0F;
-            ((AugustusGuiScreen)this).drawString((String)str5, f10, f9);
-            n7 += this.fontRendererObj.FONT_HEIGHT + 1;
-         }
-
          GlStateManager.popMatrix();
          n3 += creditsSection.calculateHeight();
       }

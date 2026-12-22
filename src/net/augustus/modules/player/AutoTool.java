@@ -1,7 +1,9 @@
 package net.augustus.modules.player;
 
 import java.awt.Color;
+import net.augustus.events.listeners.SilentSlotListener;
 import net.augustus.events.listeners.TickListener;
+import net.augustus.ClientManagers;
 import net.augustus.modules.Categorys;
 import net.augustus.modules.Module;
 import net.augustus.settings.BooleanValue;
@@ -19,12 +21,22 @@ import net.minecraft.util.MovingObjectPosition.MovingObjectType;
 /**
  * Switches to the best tool for the block under the crosshair.
  *
- * Driven entirely from the tick event: the previous version relied on the silent
- * slot pipeline to decide, which meant nothing happened whenever the slot manager
- * was busy with another module (Scaffold, AutoGapple, ...).
+ * Slot requests go through the silent slot POST hook (onSilentSlot), which runs
+ * between SilentSlotManager.resetSlot() and tickAndResolveSlot() on every tick -
+ * the only point where a request survives the per-tick wipe.
+ *
+ * Anti-flap: while mining, the currently held slot is treated as the baseline
+ * and kept (requested every tick) unless another slot clearly scores better.
+ * When mining stops the module waits a short grace period before releasing, so
+ * click-based mining (press/release cycles) does not rapidly flip the hotbar
+ * back and forth.
+ *
+ * Yields to KillAura: while KillAura is toggled with a BlockMode other than
+ * "None", AutoTool makes no requests at all so the autoblock owns the slot.
  */
-public class AutoTool extends Module implements TickListener {
+public class AutoTool extends Module implements TickListener, SilentSlotListener {
    private static final int SLOT_PRIORITY = 40;
+   private static final int RELEASE_DELAY_TICKS = 10;
 
    /** Set by Baritone while it is mining, so the client keeps the best tool out. */
    public static boolean forceToolSwitch = false;
@@ -35,7 +47,7 @@ public class AutoTool extends Module implements TickListener {
    private final BooleanValue onlyAtSneak;
 
    private int selectedSlot = -1;
-   private int previousSilentSlot = -1;
+   private int releaseCountdown;
 
    public AutoTool() {
       super("AutoTool", "AutoWerkzeug", new Color(237, 237, 0), Categorys.PLAYER);
@@ -48,27 +60,30 @@ public class AutoTool extends Module implements TickListener {
    @Override
    public void onEnable() {
       this.selectedSlot = -1;
+      this.releaseCountdown = 0;
    }
 
    @Override
    public void onDisable() {
       this.selectedSlot = -1;
-      SilentSlotManager.resetSlot(mc.thePlayer == null ? 0 : mc.thePlayer.inventory.currentItem);
+      this.releaseCountdown = 0;
    }
 
    @Override
    public void updateEventSubscriptions() {
-      // TickPhase.TICK dispatches to onTick2() (case 5) and runs inside runTick, before
-      // the click packets for that tick are sent. PRE runs before runTick entirely, so
-      // a slot change applied there arrived one tick late and lost the mining action.
-      
       this.toggleEventSubscription((byte)40);
+      this.toggleEventSubscription((byte)34);
    }
 
-   /**
-    * Phase bridge: the event bus only dispatches to the TickListener, so every phase
-    * (PRE / TICK / POST) ends up here. Only the TICK phase is used.
-    */
+   @Override
+   public void onSilentSlot() {
+      try {
+         this.applySlot(this.selectedSlot);
+      } catch (Throwable throwable) {
+         System.err.println("[AutoTool] slot apply failed: " + throwable);
+      }
+   }
+
    @Override
    public void onTick() {
    }
@@ -99,25 +114,46 @@ public class AutoTool extends Module implements TickListener {
          return;
       }
 
+      // yield the slot to KillAura's autoblock while it needs one
+      if (ClientManagers.moduleManager.killAura.isToggled()
+         && !ClientManagers.moduleManager.killAura.blockMode.getSelectedValue().equals("None")) {
+         if (this.releaseCountdown > 0) {
+            this.releaseCountdown--;
+         }
+
+         if (this.releaseCountdown == 0) {
+            this.selectedSlot = -1;
+         }
+
+         return;
+      }
+
       if (this.onlyAtSneak.getValue() && !mc.gameSettings.keyBindSneak.isKeyDown()) {
          this.selectedSlot = -1;
-         this.applySlot(-1);
          return;
       }
 
       boolean mining = forceToolSwitch || mc.gameSettings.keyBindAttack.isKeyDown();
 
       if (!mining) {
+         if (this.releaseCountdown > 0) {
+            this.releaseCountdown--;
+            return;
+         }
+
          this.selectedSlot = -1;
-         this.applySlot(-1);
          return;
       }
 
       MovingObjectPosition hit = mc.objectMouseOver;
 
       if (hit == null || hit.typeOfHit != MovingObjectType.BLOCK || hit.getBlockPos() == null) {
+         if (this.releaseCountdown > 0) {
+            this.releaseCountdown--;
+            return;
+         }
+
          this.selectedSlot = -1;
-         this.applySlot(-1);
          return;
       }
 
@@ -125,7 +161,6 @@ public class AutoTool extends Module implements TickListener {
 
       if (state == null) {
          this.selectedSlot = -1;
-         this.applySlot(-1);
          return;
       }
 
@@ -133,16 +168,14 @@ public class AutoTool extends Module implements TickListener {
 
       if (block == null) {
          this.selectedSlot = -1;
-         this.applySlot(-1);
          return;
       }
 
-      // Compare against the tool that is actually in hand. Inventory stacks report a
-      // strength for every block (their getItem().getStrVsBlock), while the vanilla
-      // ItemTool path returns 1.0 unless the block is in its effective set, so the
-      // old "current item" baseline was always inflated and nothing ever scored higher.
+      // The held slot is the baseline and stays selected while mining - only a
+      // clearly better tool takes over. This keeps the hotbar stable while the
+      // best tool is already in hand.
       double best = this.scoreMiningTool(mc.thePlayer.inventory.getCurrentItem(), block);
-      int bestSlot = -1;
+      int bestSlot = mc.thePlayer.inventory.currentItem;
 
       for (int i = 0; i < 9; i++) {
          ItemStack stack = mc.thePlayer.inventory.getStackInSlot(i);
@@ -160,45 +193,23 @@ public class AutoTool extends Module implements TickListener {
       }
 
       this.selectedSlot = bestSlot;
-      this.applySlot(bestSlot);
    }
 
    /**
-    * Applies the chosen slot. The tick event runs after Minecraft has already
-    * resolved the silent slot for this tick, so a request issued here would never be
-    * read - the held item has to be set directly.
-    */
-   /**
-    * Applies the chosen slot. TickPhase.TICK runs before runTick's slot resolution,
-    * so the change has to go through the silent slot request; the held item is also
-    * set so the player sees the switch, but the packet side comes from the manager.
+    * Applies the chosen slot through the manager (POST hook). Requesting nothing
+    * (-1) lets the resolver fall back to the real hotbar slot on its own.
     */
    private void applySlot(int slot) {
-      if (slot < 0) {
-         this.previousSilentSlot = -1;
-         SilentSlotManager.resetSlot(mc.thePlayer.inventory.currentItem);
-
-         int real = SilentSlotManager.realHotbarSlot;
-
-         if (mc.thePlayer.inventory.currentItem != real) {
-            mc.thePlayer.inventory.currentItem = real;
-            mc.playerController.syncCurrentPlayItem();
-         }
-
+      if (mc.thePlayer == null || mc.playerController == null) {
          return;
       }
 
-      // The manager works with the real hotbar slot; AutoTool always chooses one of
-      // 0..8, so realHotbarSlot is left alone and the mapping stays 1:1.
-      SilentSlotManager.requestSlot(this, (byte)SLOT_PRIORITY, slot, this.silent.getValue());
-      this.previousSilentSlot = slot;
-
-      if (mc.thePlayer.inventory.currentItem != slot) {
-         mc.thePlayer.inventory.currentItem = slot;
+      if (slot < 0 || slot > 8) {
+         return;
       }
+
+      SilentSlotManager.requestSlot(this, SLOT_PRIORITY, slot, this.silent.getValue());
    }
-
-
 
    /** Mining score: real block strength, tool enchantments, minus wear. */
    private double scoreMiningTool(ItemStack stack, Block block) {
